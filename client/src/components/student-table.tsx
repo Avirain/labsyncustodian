@@ -84,7 +84,12 @@ export default function StudentTable() {
 
   const deleteStudentMutation = useMutation({
     mutationFn: async (studentId: string) => {
-      const response = await apiRequest("DELETE", `/api/students/${studentId}`, {});
+      const response = await fetch(`/api/students/${studentId}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        throw new Error("Failed to delete student");
+      }
       return response.json();
     },
     onSuccess: () => {
@@ -231,7 +236,7 @@ export default function StudentTable() {
                         size="sm"
                         className="text-red-600 border-red-600 hover:bg-red-50"
                         onClick={() => {
-                          if (confirm("Are you sure you want to delete this student?")) {
+                          if (confirm(`Are you sure you want to delete ${student.name}? This action cannot be undone.`)) {
                             deleteStudentMutation.mutate(student.id);
                           }
                         }}
