@@ -34,7 +34,6 @@ export default function StudentTable() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-border">
-                <th className="text-left py-3 px-4 font-medium text-muted-foreground">Student</th>
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground">Status</th>
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground">Apparatus</th>
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground">Action</th>
@@ -47,9 +46,6 @@ export default function StudentTable() {
                   className="border-b border-border hover:bg-muted/50 transition-colors"
                   data-testid={`row-student-${student.id}`}
                 >
-                  <td className="py-3 px-4 text-sm font-medium" data-testid={`text-name-${student.id}`}>
-                    {student.name}
-                  </td>
                   <td className="py-3 px-4" data-testid={`status-${student.id}`}>
                     <Badge 
                       className={student.status === "Borrowed" ? "status-borrowed" : "status-returned"}
