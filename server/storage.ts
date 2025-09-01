@@ -49,6 +49,8 @@ export class MemStorage implements IStorage {
       {
         id: "1",
         lrn: "123456",
+        firstName: "Juan",
+        lastName: "Dela Cruz",
         name: "Juan Dela Cruz",
         status: "Returned",
         apparatus: null,
@@ -58,6 +60,8 @@ export class MemStorage implements IStorage {
       {
         id: "2",
         lrn: "789012",
+        firstName: "Maria",
+        lastName: "Santos",
         name: "Maria Santos",
         status: "Borrowed",
         apparatus: "Microscope",
@@ -67,6 +71,8 @@ export class MemStorage implements IStorage {
       {
         id: "3",
         lrn: "345678",
+        firstName: "Pedro",
+        lastName: "Rodriguez",
         name: "Pedro Rodriguez",
         status: "Borrowed",
         apparatus: "Test Tube",
@@ -99,6 +105,7 @@ export class MemStorage implements IStorage {
     const student: Student = {
       ...insertStudent,
       id,
+      name: `${insertStudent.firstName} ${insertStudent.lastName}`, // compute full name
       borrowedAt: null,
       returnedAt: null,
     };

@@ -6,7 +6,9 @@ import { z } from "zod";
 export const students = pgTable("students", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   lrn: text("lrn").notNull().unique(),
-  name: text("name").notNull(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  name: text("name").notNull(), // computed field for backward compatibility
   status: text("status").notNull().default("Returned"), // "Borrowed" or "Returned"
   apparatus: text("apparatus"),
   borrowedAt: timestamp("borrowed_at"),

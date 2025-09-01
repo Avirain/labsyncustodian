@@ -12,7 +12,8 @@ import { useState } from "react";
 
 export default function StudentTable() {
   const [showAddForm, setShowAddForm] = useState(false);
-  const [studentName, setStudentName] = useState("");
+  const [studentFirstName, setStudentFirstName] = useState("");
+  const [studentLastName, setStudentLastName] = useState("");
   const [studentLrn, setStudentLrn] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -23,11 +24,12 @@ export default function StudentTable() {
 
   const addStudentMutation = useMutation({
     mutationFn: async () => {
-      if (!studentName.trim() || !studentLrn.trim()) {
-        throw new Error("Please enter both name and LRN");
+      if (!studentFirstName.trim() || !studentLastName.trim() || !studentLrn.trim()) {
+        throw new Error("Please enter first name, last name, and LRN");
       }
       const response = await apiRequest("POST", "/api/students", {
-        name: studentName.trim(),
+        firstName: studentFirstName.trim(),
+        lastName: studentLastName.trim(),
         lrn: studentLrn.trim(),
         status: "Returned",
         apparatus: null,
@@ -40,7 +42,8 @@ export default function StudentTable() {
         description: "Student has been added successfully",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
-      setStudentName("");
+      setStudentFirstName("");
+      setStudentLastName("");
       setStudentLrn("");
       setShowAddForm(false);
     },
@@ -140,14 +143,23 @@ export default function StudentTable() {
       <CardContent>
         {showAddForm && (
           <div className="mb-4 p-4 bg-muted rounded-md">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">Student Name</label>
+                <label className="block text-sm font-medium text-foreground mb-1">First Name</label>
                 <Input
-                  value={studentName}
-                  onChange={(e) => setStudentName(e.target.value)}
-                  placeholder="Enter student name"
-                  data-testid="input-student-name"
+                  value={studentFirstName}
+                  onChange={(e) => setStudentFirstName(e.target.value)}
+                  placeholder="Enter first name"
+                  data-testid="input-student-first-name"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">Last Name</label>
+                <Input
+                  value={studentLastName}
+                  onChange={(e) => setStudentLastName(e.target.value)}
+                  placeholder="Enter last name"
+                  data-testid="input-student-last-name"
                 />
               </div>
               <div>
@@ -172,7 +184,8 @@ export default function StudentTable() {
                 variant="outline"
                 onClick={() => {
                   setShowAddForm(false);
-                  setStudentName("");
+                  setStudentFirstName("");
+                  setStudentLastName("");
                   setStudentLrn("");
                 }}
                 data-testid="button-cancel-student"
