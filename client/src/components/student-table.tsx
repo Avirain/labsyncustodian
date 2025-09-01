@@ -1,13 +1,55 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useQuery } from "@tanstack/react-query";
-import { Users } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Users, Plus } from "lucide-react";
 import { Student } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { useState } from "react";
 
 export default function StudentTable() {
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [studentName, setStudentName] = useState("");
+  const [studentLrn, setStudentLrn] = useState("");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
   const { data: students = [], isLoading } = useQuery<Student[]>({
     queryKey: ["/api/students"],
+  });
+
+  const addStudentMutation = useMutation({
+    mutationFn: async () => {
+      if (!studentName.trim() || !studentLrn.trim()) {
+        throw new Error("Please enter both name and LRN");
+      }
+      const response = await apiRequest("POST", "/api/students", {
+        name: studentName.trim(),
+        lrn: studentLrn.trim(),
+        status: "Returned",
+        apparatus: null,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Student Added",
+        description: "Student has been added successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+      setStudentName("");
+      setStudentLrn("");
+      setShowAddForm(false);
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to Add Student",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
 
 
@@ -24,16 +66,71 @@ export default function StudentTable() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Users className="text-primary" />
-          Students
-        </CardTitle>
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <Users className="text-primary" />
+            Students
+          </CardTitle>
+          <Button 
+            onClick={() => setShowAddForm(!showAddForm)}
+            data-testid="button-add-student"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Add Student
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
+        {showAddForm && (
+          <div className="mb-4 p-4 bg-muted rounded-md">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">Student Name</label>
+                <Input
+                  value={studentName}
+                  onChange={(e) => setStudentName(e.target.value)}
+                  placeholder="Enter student name"
+                  data-testid="input-student-name"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">LRN</label>
+                <Input
+                  value={studentLrn}
+                  onChange={(e) => setStudentLrn(e.target.value)}
+                  placeholder="Enter LRN"
+                  data-testid="input-student-lrn"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2 mt-3">
+              <Button
+                onClick={() => addStudentMutation.mutate()}
+                disabled={addStudentMutation.isPending}
+                data-testid="button-save-student"
+              >
+                Save Student
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowAddForm(false);
+                  setStudentName("");
+                  setStudentLrn("");
+                }}
+                data-testid="button-cancel-student"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-border">
+                <th className="text-left py-3 px-4 font-medium text-muted-foreground">Student</th>
+                <th className="text-left py-3 px-4 font-medium text-muted-foreground">LRN</th>
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground">Status</th>
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground">Apparatus</th>
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground">Action</th>
@@ -46,6 +143,12 @@ export default function StudentTable() {
                   className="border-b border-border hover:bg-muted/50 transition-colors"
                   data-testid={`row-student-${student.id}`}
                 >
+                  <td className="py-3 px-4 text-sm font-medium" data-testid={`text-name-${student.id}`}>
+                    {student.name}
+                  </td>
+                  <td className="py-3 px-4 text-sm font-mono" data-testid={`text-lrn-${student.id}`}>
+                    {student.lrn}
+                  </td>
                   <td className="py-3 px-4" data-testid={`status-${student.id}`}>
                     <Badge 
                       className={student.status === "Borrowed" ? "status-borrowed" : "status-returned"}
