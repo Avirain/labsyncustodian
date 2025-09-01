@@ -1,9 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Camera, Play, Square, Image } from "lucide-react";
+import { Camera, Play, Square } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -17,7 +16,6 @@ interface DetectionResult {
 
 export default function YoloDetection() {
   const [isDetecting, setIsDetecting] = useState(false);
-  const [confidenceThreshold, setConfidenceThreshold] = useState([50]);
   const [lastDetection, setLastDetection] = useState<DetectionResult | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -65,7 +63,7 @@ export default function YoloDetection() {
 
   const handleStartDetection = () => {
     setIsDetecting(true);
-    detectionMutation.mutate({ confidence: confidenceThreshold[0] });
+    detectionMutation.mutate({ confidence: 50 });
   };
 
   const handleStopDetection = () => {
@@ -77,7 +75,7 @@ export default function YoloDetection() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Camera className="text-primary" />
-          YOLO Detection
+          Detect Item
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -138,24 +136,6 @@ export default function YoloDetection() {
           </Button>
         </div>
         
-        {/* Detection Settings */}
-        <div className="p-3 bg-muted rounded-md">
-          <div className="flex items-center justify-between mb-2">
-            <label className="text-sm font-medium text-foreground">Confidence Threshold</label>
-            <span className="text-sm text-muted-foreground" data-testid="confidence-threshold">
-              {confidenceThreshold[0]}%
-            </span>
-          </div>
-          <Slider
-            value={confidenceThreshold}
-            onValueChange={setConfidenceThreshold}
-            min={30}
-            max={95}
-            step={1}
-            className="w-full"
-            data-testid="slider-confidence"
-          />
-        </div>
       </CardContent>
     </Card>
   );

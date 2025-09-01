@@ -2,8 +2,6 @@ import Header from "@/components/header";
 import StudentTable from "@/components/student-table";
 import YoloDetection from "@/components/yolo-detection";
 import ApparatusControl from "@/components/apparatus-control";
-import DetectionLog from "@/components/detection-log";
-import StatusBar from "@/components/status-bar";
 
 export default function Home() {
   return (
@@ -19,11 +17,8 @@ export default function Home() {
           <div className="space-y-6">
             <YoloDetection />
             <ApparatusControl />
-            <DetectionLog />
           </div>
         </div>
-
-        <StatusBar />
       </div>
     </div>
   );

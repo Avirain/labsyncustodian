@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { FlaskConical, ArrowUp, ArrowDown, PowerOff, Sparkles } from "lucide-react";
+import { FlaskConical, ArrowUp, Sparkles } from "lucide-react";
 import { Student, DetectionLog } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -94,21 +94,13 @@ export default function ApparatusControl() {
   });
 
 
-  const handleExitSystem = () => {
-    if (confirm("Are you sure you want to exit the system?")) {
-      toast({
-        title: "System Shutdown",
-        description: "Shutting down laboratory system...",
-      });
-    }
-  };
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FlaskConical className="text-primary" />
-          Apparatus Control
+          Borrow
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -153,36 +145,15 @@ export default function ApparatusControl() {
           )}
         </div>
         
-        {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-3">
-          <Button 
-            className="bg-green-600 hover:bg-green-700 text-white"
-            onClick={() => borrowMutation.mutate()}
-            disabled={borrowMutation.isPending}
-            data-testid="button-borrow"
-          >
-            <ArrowUp className="mr-2 h-4 w-4" />
-            Borrow
-          </Button>
-          <Button 
-            className="bg-blue-600 hover:bg-blue-700 text-white"
-            onClick={() => returnMutation.mutate()}
-            disabled={returnMutation.isPending}
-            data-testid="button-return"
-          >
-            <ArrowDown className="mr-2 h-4 w-4" />
-            Return
-          </Button>
-        </div>
-        
+        {/* Action Button */}
         <Button 
-          variant="destructive" 
-          className="w-full"
-          onClick={handleExitSystem}
-          data-testid="button-exit"
+          className="w-full bg-green-600 hover:bg-green-700 text-white"
+          onClick={() => borrowMutation.mutate()}
+          disabled={borrowMutation.isPending || !latestDetection}
+          data-testid="button-borrow"
         >
-          <PowerOff className="mr-2 h-4 w-4" />
-          Exit System
+          <ArrowUp className="mr-2 h-4 w-4" />
+          Borrow Item
         </Button>
       </CardContent>
     </Card>
