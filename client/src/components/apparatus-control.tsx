@@ -141,7 +141,7 @@ export default function ApparatusControl() {
               </p>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No apparatus detected with ≥50% confidence</p>
+            <p className="text-sm text-muted-foreground">Waiting for detection...</p>
           )}
         </div>
         
