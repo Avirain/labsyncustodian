@@ -81,6 +81,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/students/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteStudent(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Student not found" });
+      }
+      res.json({ message: "Student deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete student", error: error.message });
+    }
+  });
+
   // Detection routes
   app.get("/api/detection-logs", async (req, res) => {
     try {

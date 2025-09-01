@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Users, Plus } from "lucide-react";
+import { Users, Plus, Trash2 } from "lucide-react";
 import { Student } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -46,6 +46,57 @@ export default function StudentTable() {
     onError: (error) => {
       toast({
         title: "Failed to Add Student",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const returnMutation = useMutation({
+    mutationFn: async (studentId: string) => {
+      const student = students.find(s => s.id === studentId);
+      if (!student || student.status !== "Borrowed") {
+        throw new Error("Student has no borrowed apparatus");
+      }
+      
+      const response = await apiRequest("POST", "/api/transactions", {
+        studentId: studentId,
+        apparatus: student.apparatus || "",
+        type: "return",
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Returned Successfully",
+        description: "Apparatus has been returned successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Return Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteStudentMutation = useMutation({
+    mutationFn: async (studentId: string) => {
+      const response = await apiRequest("DELETE", `/api/students/${studentId}`, {});
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Student Deleted",
+        description: "Student has been removed from the database",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Delete Failed",
         description: error.message,
         variant: "destructive",
       });
@@ -160,18 +211,36 @@ export default function StudentTable() {
                     {student.apparatus || "-"}
                   </td>
                   <td className="py-3 px-4">
-                    {student.status === "Borrowed" ? (
+                    <div className="flex gap-2">
+                      {student.status === "Borrowed" ? (
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          className="text-blue-600 border-blue-600 hover:bg-blue-50"
+                          onClick={() => returnMutation.mutate(student.id)}
+                          disabled={returnMutation.isPending}
+                          data-testid={`button-return-${student.id}`}
+                        >
+                          Return
+                        </Button>
+                      ) : (
+                        <span className="text-sm text-muted-foreground">Available</span>
+                      )}
                       <Button 
                         variant="outline" 
                         size="sm"
-                        className="text-blue-600 border-blue-600 hover:bg-blue-50"
-                        data-testid={`button-return-${student.id}`}
+                        className="text-red-600 border-red-600 hover:bg-red-50"
+                        onClick={() => {
+                          if (confirm("Are you sure you want to delete this student?")) {
+                            deleteStudentMutation.mutate(student.id);
+                          }
+                        }}
+                        disabled={deleteStudentMutation.isPending}
+                        data-testid={`button-delete-${student.id}`}
                       >
-                        Return
+                        <Trash2 className="h-4 w-4" />
                       </Button>
-                    ) : (
-                      <span className="text-sm text-muted-foreground">Available</span>
-                    )}
+                    </div>
                   </td>
                 </tr>
               ))}
