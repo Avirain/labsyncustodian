@@ -1,6 +1,6 @@
 # Overview
 
-Berry p-AI Laboratory System is a smart apparatus management and detection system built for educational laboratories. The system uses YOLO (You Only Look Once) computer vision technology to automatically detect laboratory equipment through a camera feed, while providing a comprehensive web interface for managing student records, borrowing transactions, and detection logs. The application is designed to run on Raspberry Pi hardware with camera integration for real-time apparatus detection.
+Berry p-AI Laboratory System is a smart apparatus management and detection system built for educational laboratories. The system uses YOLO (You Only Look Once) computer vision technology to automatically detect laboratory equipment through a camera feed, while providing a comprehensive web interface for managing student records, borrowing transactions, and detection logs. The application has been converted to Python and is designed to run on Raspberry Pi hardware with camera integration for real-time apparatus detection.
 
 # User Preferences
 
@@ -9,20 +9,18 @@ Preferred communication style: Simple, everyday language.
 # System Architecture
 
 ## Frontend Architecture
-- **Framework**: React 18 with TypeScript
-- **Routing**: Wouter for lightweight client-side routing
-- **State Management**: TanStack Query for server state management and caching
-- **UI Framework**: Radix UI components with shadcn/ui styling system
-- **Styling**: Tailwind CSS with CSS variables for theming
-- **Build Tool**: Vite for fast development and optimized production builds
+- **Framework**: React 18 with vanilla JavaScript (served via CDN)
+- **State Management**: React hooks for local state management
+- **UI Framework**: Tailwind CSS for styling and responsive design
+- **Build Tool**: Flask serves HTML templates directly
 
 ## Backend Architecture
-- **Runtime**: Node.js with Express.js REST API
-- **Language**: TypeScript with ES modules
-- **Database ORM**: Drizzle ORM for type-safe database operations
+- **Runtime**: Python 3.11 with Flask web framework
+- **Language**: Python with type hints using Pydantic
+- **Database ORM**: SQLAlchemy for database operations
 - **Database**: PostgreSQL (configured for Neon Database serverless)
-- **Session Management**: Express sessions with PostgreSQL storage
-- **File Processing**: ExcelJS for spreadsheet export functionality
+- **Session Management**: Flask sessions
+- **API Validation**: Pydantic models for request/response validation
 
 ## Data Storage Solutions
 - **Primary Database**: PostgreSQL with three main tables:
