@@ -1,0 +1,1 @@
+{"name":"berry-pai-lab","version":"1.0.0","scripts":{"dev":"python run.py","start":"python run.py"},"dependencies":{"express":"^5.1.0"}}
