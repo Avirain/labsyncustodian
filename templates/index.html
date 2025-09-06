@@ -130,6 +130,13 @@
             const [detectionLogs, setDetectionLogs] = useState([]);
             const [stats, setStats] = useState({});
             const [loading, setLoading] = useState(true);
+            const [showAddForm, setShowAddForm] = useState(false);
+            const [newStudent, setNewStudent] = useState({
+                lrn: '',
+                firstName: '',
+                lastName: '',
+                name: ''
+            });
 
             // Load initial data
             useEffect(() => {
@@ -175,6 +182,37 @@
                 }
             };
 
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setNewStudent(prev => ({
+                    ...prev,
+                    [name]: value,
+                    name: name === 'firstName' || name === 'lastName' 
+                        ? `${name === 'firstName' ? value : prev.firstName} ${name === 'lastName' ? value : prev.lastName}`.trim()
+                        : prev.name
+                }));
+            };
+
+            const addStudent = async (e) => {
+                e.preventDefault();
+                try {
+                    setLoading(true);
+                    const studentData = {
+                        ...newStudent,
+                        name: `${newStudent.firstName} ${newStudent.lastName}`.trim()
+                    };
+                    await api.post('/api/students', studentData);
+                    setNewStudent({ lrn: '', firstName: '', lastName: '', name: '' });
+                    setShowAddForm(false);
+                    await loadData(); // Reload data
+                } catch (error) {
+                    console.error('Error adding student:', error);
+                    alert('Error adding student. Please try again.');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
             if (loading && students.length === 0) {
                 return (
                     <div className="min-h-screen bg-background flex items-center justify-center">
@@ -212,6 +250,86 @@
                             <h3 className="text-sm font-medium text-muted-foreground">Total Detections</h3>
                             <p className="text-2xl font-bold">{stats.totalDetections || 0}</p>
                         </div>
+                    </div>
+
+                    {/* Add Student Form */}
+                    <div className="mb-8">
+                        <div className="flex justify-between items-center mb-4">
+                            <h2 className="text-xl font-semibold">Student Registration</h2>
+                            <button
+                                onClick={() => setShowAddForm(!showAddForm)}
+                                className="px-4 py-2 btn-primary rounded hover:opacity-90"
+                                data-testid="button-toggle-add-form"
+                            >
+                                {showAddForm ? 'Cancel' : 'Add New Student'}
+                            </button>
+                        </div>
+                        
+                        {showAddForm && (
+                            <div className="card p-6 rounded-lg">
+                                <form onSubmit={addStudent} className="space-y-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">LRN (Student ID)</label>
+                                            <input
+                                                type="text"
+                                                name="lrn"
+                                                value={newStudent.lrn}
+                                                onChange={handleInputChange}
+                                                className="input w-full px-3 py-2 rounded"
+                                                placeholder="Enter your LRN"
+                                                required
+                                                data-testid="input-lrn"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">First Name</label>
+                                            <input
+                                                type="text"
+                                                name="firstName"
+                                                value={newStudent.firstName}
+                                                onChange={handleInputChange}
+                                                className="input w-full px-3 py-2 rounded"
+                                                placeholder="Enter your first name"
+                                                required
+                                                data-testid="input-first-name"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium mb-1">Last Name</label>
+                                        <input
+                                            type="text"
+                                            name="lastName"
+                                            value={newStudent.lastName}
+                                            onChange={handleInputChange}
+                                            className="input w-full px-3 py-2 rounded"
+                                            placeholder="Enter your last name"
+                                            required
+                                            data-testid="input-last-name"
+                                        />
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <button
+                                            type="submit"
+                                            disabled={loading}
+                                            className="px-6 py-2 btn-primary rounded hover:opacity-90 disabled:opacity-50"
+                                            data-testid="button-submit-student"
+                                        >
+                                            {loading ? 'Adding...' : 'Add Student'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowAddForm(false)}
+                                            className="px-6 py-2 btn-secondary rounded hover:opacity-90"
+                                            data-testid="button-cancel-add"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

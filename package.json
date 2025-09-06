@@ -1,1 +1,1 @@
-{"name":"berry-pai-lab","version":"1.0.0","scripts":{"dev":"python run.py","start":"python run.py"},"dependencies":{"express":"^5.1.0"}}
+{"name":"berry-pai-lab","version":"1.0.0","scripts":{"dev":"python run.py","start":"python run.py"},"dependencies":{"@types/memoizee":"^0.4.12","express":"^5.1.0","memoizee":"^0.4.17","openid-client":"^6.7.1"}}
